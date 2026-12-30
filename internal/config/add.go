@@ -2,7 +2,6 @@ package config
 
 import (
 	"encoding/json"
-	"errors"
 	"fmt"
 	"log"
 	"os"
@@ -33,15 +32,10 @@ func AddTask(value string) {
 		DATE:  time.Now().Format("2006-01-02 15:04:05"),
 	}
 
-	data, err := CheckFileExisting(task)
+	data, err := DataGathering(task)
 	if err != nil {
 		log.Fatal(err)
 	}
-	// data, err := json.MarshalIndent(task, "", "  ")
-	// if err != nil {
-	// 	log.Fatal(err)
-	// }
-
 	err = os.WriteFile(helper.CurrentDir()+"/data/data.json", data, 0o644)
 	if err != nil {
 		log.Fatal(err)
@@ -50,24 +44,16 @@ func AddTask(value string) {
 	fmt.Println("task saved successfully.")
 }
 
-func CheckFileExisting(task structure.Task) ([]byte, error) {
-	var tasks []structure.Task
-
-	data, err := os.ReadFile(helper.CurrentDir() + "/data/data.json")
-	if err == nil && len(data) > 0 {
-		if err := json.Unmarshal(data, &tasks); err != nil {
-			return nil, err
-		}
-	} else if err != nil && !errors.Is(err, os.ErrNotExist) {
-		return nil, err
-	}
-
-	tasks = append(tasks, task)
-
-	updateData, err := json.MarshalIndent(tasks, "", "  ")
+func DataGathering(task structure.Task) ([]byte, error) {
+	// loading existing vms
+	tasks, err := helper.LoadingExistingTasks()
 	if err != nil {
-		log.Fatal(err)
+		fmt.Println(err)
 	}
 
-	return updateData, nil
+	tasks.TASKS = append(tasks.TASKS, task)
+
+	data, err := json.MarshalIndent(tasks, "", "  ")
+
+	return data, nil
 }

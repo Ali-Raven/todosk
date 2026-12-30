@@ -7,4 +7,7 @@ type Task struct {
 	DATE  string `json:"date"`
 }
 
+type Tasks struct {
+	TASKS []Task `json:"tasks"`
+}
 type State map[int]string
