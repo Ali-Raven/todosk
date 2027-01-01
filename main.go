@@ -18,8 +18,7 @@ func main() {
 	}
 
 	addFg := flag.String("add", "", "task -add or --add <TASK>		adding new tasks")
-	listFg := flag.String("list", "", "task -list or --list		listing existing tasks and their states")
-	deleteFg := flag.Int("delete", 0, "task -delete or --delete <ID>		deleting the tasks using by IDs")
+	deleteFg := flag.String("delete", "", "task -delete or --delete <ID>		deleting the tasks using by IDs")
 	doneFg := flag.Int("done", 0, "task -done or --done <ID>		make the task done")
 
 	flag.Parse()
@@ -27,8 +26,8 @@ func main() {
 	switch os.Args[1] {
 	case "-add", "--add":
 		config.AddTask(*addFg)
-	case "-list", "--list":
-		config.ListTasks(*listFg)
+	case "list":
+		config.ListTasks()
 	case "-delete", "--delete":
 		config.DeleteTask(*deleteFg)
 	case "-done", "--done":
